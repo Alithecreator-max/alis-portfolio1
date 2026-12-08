@@ -22,10 +22,7 @@ document.querySelectorAll('.map-marker').forEach(marker=>{
 document.addEventListener('click',event=>{
   const tab=event.target.closest('[data-project-tab]');
   if(!tab)return;
-  document.querySelectorAll('[data-project-tab]').forEach(button=>button.classList.toggle('active',button===tab));
-  document.querySelectorAll('[data-project-slide]').forEach(slide=>{
-    slide.classList.toggle('hidden',slide.dataset.projectSlide!==tab.dataset.projectTab);
-  });
+  game.ui.selectProjectTab(tab.dataset.projectTab);
 });
 document.querySelector('#panel-close').addEventListener('click',()=>game.closeCheckpoint());
 document.querySelector('#mute-button').addEventListener('click',e=>{
