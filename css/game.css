@@ -1,0 +1,36 @@
+#game-canvas { position:absolute; inset:0; width:100%; height:100%; image-rendering:pixelated; }
+.screen { position:absolute; inset:0; z-index:20; }
+.intro-screen { display:grid; place-items:center; background:radial-gradient(circle at 50% 40%,rgba(191,151,213,.22),transparent 24%),linear-gradient(180deg,rgba(23,19,41,.12),rgba(23,19,41,.78)), linear-gradient(135deg,#514078,#20273e 58%,#182b35); }
+.intro-stars { position:absolute; inset:0; opacity:.55; background-image:radial-gradient(#dcd1ff 1px,transparent 1px),radial-gradient(#f1bca9 1px,transparent 1px); background-size:31px 31px,47px 47px; background-position:0 0,19px 12px; mask-image:linear-gradient(#000,transparent); }
+.intro-card { position:relative; width:min(620px,calc(100% - 32px)); text-align:center; animation:introIn .9s cubic-bezier(.2,.8,.2,1); }
+.solar-system-art { position:relative; isolation:isolate; width:min(230px,70vw); height:174px; margin:0 auto 7px; image-rendering:pixelated; filter:drop-shadow(0 12px 14px rgba(10,7,25,.5)); }
+.solar-orbit { position:absolute; top:50%; left:50%; border:1px dashed rgba(215,190,255,.36); border-radius:50%; transform:translate(-50%,-50%); animation:solarOrbit 30s linear infinite; }
+.solar-planet { position:absolute; top:-5px; left:50%; display:block; width:10px; height:10px; border:2px solid rgba(255,255,255,.68); box-shadow:0 0 10px currentColor; transform:translateX(-50%); }
+.orbit-mercury { width:58px; height:40px; animation-duration:11s; }
+.orbit-venus { width:91px; height:62px; animation-duration:17s; animation-direction:reverse; }
+.orbit-earth { width:132px; height:88px; animation-duration:24s; }
+.orbit-mars { width:174px; height:116px; animation-duration:32s; animation-direction:reverse; }
+.orbit-jupiter { width:218px; height:148px; animation-duration:41s; }
+.planet-mercury { color:#b9a2c6; background:#a78eaa; }
+.planet-venus { color:#ffd18c; background:#d89a68; }
+.planet-earth { color:#6bd5ff; background:#328ebd; box-shadow:0 0 12px #63d7ff,inset 2px 0 #7bd68a; }
+.planet-mars { color:#ff9e86; background:#ce6a65; }
+.planet-jupiter { width:13px; height:13px; color:#f4c38f; background:repeating-linear-gradient(0deg,#c98962 0 2px,#e6bd8b 2px 4px); }
+.solar-sun { position:absolute; top:50%; left:50%; width:27px; height:27px; border:3px solid #fff0a1; background:linear-gradient(135deg,#fff1a1 0 28%,#ffbe61 29% 68%,#f17d67 69%); box-shadow:0 0 0 4px rgba(255,192,104,.2),0 0 22px 8px rgba(255,169,102,.46),5px 5px 0 rgba(127,75,149,.7); transform:translate(-50%,-50%); }
+@keyframes solarOrbit { to { rotate:1turn; } }
+.eyebrow { margin:8px 0; color:#c4acee; font-size:.72rem; letter-spacing:.22em; font-weight:800; }
+.intro-card h1 { margin:8px 0 14px; font-family:Impact,"Arial Black",sans-serif; font-size:clamp(2.1rem,7vw,5.2rem); line-height:.88; letter-spacing:.025em; text-shadow:5px 5px 0 #31284e,0 12px 30px #100d20; }
+.intro-card h1 span { color:#c99cff; }
+.intro-copy { max-width:540px; margin:18px auto 24px; color:#eee8fa; line-height:1.55; }
+.primary-button { min-width:230px; border:3px solid #dfbaff; border-radius:4px; padding:14px 18px; color:white; background:linear-gradient(#8b65b1,#513d77); box-shadow:0 7px 0 #30234b,0 12px 30px rgba(12,8,28,.55),inset 0 2px rgba(255,255,255,.12); cursor:pointer; font-weight:900; letter-spacing:.08em; transition:transform .12s,filter .12s; }
+.primary-button:hover { filter:brightness(1.12); transform:translateY(-2px); }
+.primary-button b { float:right; color:#d7b2ff; }
+.primary-button:active { transform:translateY(5px); box-shadow:0 2px 0 #30234b; }
+@keyframes introIn { from { opacity:0; transform:translateY(18px) scale(.98); } }
+.intro-screen.starting { animation:introExit .65s ease-in forwards; pointer-events:none; }
+.intro-screen.returning { animation:introExitReverse .7s ease-out forwards; }
+@keyframes introExit { 0%{opacity:1;filter:none} 100%{opacity:0;filter:blur(8px);transform:scale(1.03)} }
+@keyframes introExitReverse { 0%{opacity:0} 100%{opacity:1} }
+@media (max-width:760px) { .solar-system-art { width:min(205px,68vw); height:150px; } }
+@media (max-height:640px) { .solar-system-art { height:130px; } }
+@media (prefers-reduced-motion:reduce) { .solar-orbit { animation:none; } }

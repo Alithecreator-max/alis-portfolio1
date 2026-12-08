@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#171329">
+  <title>Ali Suleymanov — 2D Portfolio Adventure</title>
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="./css/game.css">
+  <link rel="stylesheet" href="./css/ui.css">
+</head>
+<body>
+  <main id="game-shell" aria-label="Ali Suleymanov portfolio game">
+    <canvas id="game-canvas" aria-label="Ali's 2D pixel-art portfolio game"></canvas>
+
+    <section id="intro" class="screen intro-screen">
+      <div class="intro-stars" aria-hidden="true"></div>
+      <div class="intro-card">
+        <div class="solar-system-art" role="img" aria-label="Pixel-art solar system with the Sun and orbiting planets">
+          <span class="solar-orbit orbit-mercury"><i class="solar-planet planet-mercury"></i></span>
+          <span class="solar-orbit orbit-venus"><i class="solar-planet planet-venus"></i></span>
+          <span class="solar-orbit orbit-earth"><i class="solar-planet planet-earth"></i></span>
+          <span class="solar-orbit orbit-mars"><i class="solar-planet planet-mars"></i></span>
+          <span class="solar-orbit orbit-jupiter"><i class="solar-planet planet-jupiter"></i></span>
+          <span class="solar-sun" aria-hidden="true"></span>
+        </div>
+        <p class="eyebrow">ADA UNIVERSITY · COMPUTER SCIENCE</p>
+        <h1>HELLO, I AM<br><span>ALI SULEYMANOV</span></h1>
+        <p class="intro-copy">My major is Computer Science. This is my personal portfolio game, where you can explore my background, skills, and projects.</p>
+        <button id="start-button" class="primary-button" type="button">
+          <span>START THE GAME</span><b aria-hidden="true">▶</b>
+        </button>
+      </div>
+    </section>
+
+    <header id="hud" class="hud hidden" aria-label="Game navigation">
+      <button id="pause-button" class="icon-button" type="button" aria-label="Pause">Ⅱ</button>
+      <div id="location-indicator" class="location-indicator">HOME TERRITORY</div>
+      <button id="mute-button" class="icon-button" type="button" aria-label="Mute sound">♪</button>
+    </header>
+
+    <div id="tutorial" class="tutorial hidden" aria-live="polite">
+      <b>A / D</b> MOVE <i></i> <b>SPACE</b> JUMP <i></i> <b>E</b> INTERACT
+    </div>
+    <div id="interaction-hint" class="interaction-hint hidden" aria-live="polite"></div>
+    <div id="discovery" class="discovery hidden" aria-live="polite"></div>
+    <div id="rotation-hint" class="rotation-hint hidden">↻ Rotate for the best adventure</div>
+
+    <section id="info-panel" class="overlay-panel hidden" aria-modal="true" role="dialog" aria-labelledby="panel-title">
+      <div class="panel-frame">
+        <button id="panel-close" class="panel-close" type="button" aria-label="Close">×</button>
+        <div id="panel-content"></div>
+      </div>
+    </section>
+
+    <section id="pause-menu" class="overlay-panel hidden" aria-modal="true" role="dialog" aria-labelledby="pause-title">
+      <div class="pause-frame">
+        <p class="eyebrow">ADVENTURE PAUSED</p>
+        <h2 id="pause-title">PAUSE</h2>
+        <button id="resume-button" class="menu-button" type="button">RESUME</button>
+        <button id="main-menu-button" class="menu-button" type="button">MAIN MENU</button>
+        <button id="restart-button" class="menu-button" type="button">RESTART</button>
+        <button id="pause-menu-mute" class="menu-button" type="button">SOUND: ON</button>
+      </div>
+    </section>
+
+    <section id="teleport-map" class="teleport-overlay hidden" aria-modal="true" role="dialog" aria-labelledby="teleport-map-title">
+      <div class="teleport-map-frame">
+        <button id="close-teleport-map" class="panel-close" type="button" aria-label="Close teleport map">×</button>
+        <p class="eyebrow">INTERSTELLAR NAVIGATION CHART</p>
+        <h2 id="teleport-map-title">CHOOSE YOUR WORLD</h2>
+        <div class="pixel-map" aria-label="Teleport destinations">
+          <div class="map-trail trail-one"></div>
+          <div class="map-trail trail-two"></div>
+          <div class="map-trail trail-three"></div>
+          <div class="map-trail trail-four"></div>
+          <div class="map-starfield" aria-hidden="true"></div>
+          <button type="button" class="map-marker marker-home" data-location="home"><span class="planet-home"></span><b>HOME</b><small>ORIGIN WORLD</small></button>
+          <button type="button" class="map-marker marker-about" data-location="about"><span class="planet-about"></span><b>ABOUT ME</b><small>VERDANT REACH</small></button>
+          <button type="button" class="map-marker marker-projects" data-location="projects"><span class="planet-projects"></span><b>MY PROJECTS</b><small>FORGE WORLD</small></button>
+          <button type="button" class="map-marker marker-skills" data-location="skills"><span class="planet-skills"></span><b>MY SKILLS</b><small>PRISM STATION</small></button>
+          <button type="button" class="map-marker marker-contact" data-location="contact"><span class="planet-contact"></span><b>CONTACT</b><small>EMBER MOON</small></button>
+        </div>
+        <p class="map-instruction">SELECT A PLANET · ESC TO RETURN TO THE SHIP</p>
+      </div>
+    </section>
+
+    <section id="touch-controls" class="touch-controls hidden" aria-label="Touch controls">
+      <div class="touch-group left-controls">
+        <button type="button" data-control="left" aria-label="Move left">◀</button>
+        <button type="button" data-control="right" aria-label="Move right">▶</button>
+      </div>
+      <div class="touch-group right-controls">
+        <button type="button" data-control="teleport" aria-label="Open teleport map">MAP</button>
+        <button type="button" data-control="interact" aria-label="Interact">E</button>
+        <button type="button" data-control="run" aria-label="Run">RUN</button>
+        <button class="jump-control" type="button" data-control="jump" aria-label="Jump">▲</button>
+      </div>
+    </section>
+  </main>
+  <footer id="site-footer" class="site-footer">
+    <span>ALI SULEYMANOV · SITE 1101</span>
+    <a href="#" aria-label="GitHub repository">GitHub ↗</a>
+  </footer>
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

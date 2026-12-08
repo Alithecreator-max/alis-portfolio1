@@ -1,0 +1,71 @@
+.hud { position:absolute; z-index:12; top:env(safe-area-inset-top,10px); left:12px; right:12px; height:48px; display:flex; align-items:flex-start; justify-content:flex-end; gap:8px; pointer-events:none; }
+.hud button, .hud nav { pointer-events:auto; }
+.icon-button { width:42px; height:42px; border:2px solid rgba(205,178,239,.5); border-radius:50%; color:white; background:rgba(31,25,51,.88); cursor:pointer; box-shadow:0 5px 14px rgba(10,8,20,.28); }
+.location-indicator { margin-right:auto; margin-left:2px; height:42px; display:flex; align-items:center; padding:0 14px; border:2px solid rgba(205,178,239,.35); border-radius:22px; background:rgba(31,25,51,.82); font-size:.72rem; letter-spacing:.12em; font-weight:900; }
+.teleport-overlay { position:absolute;z-index:35;inset:0;display:grid;place-items:center;padding:20px;background:rgba(10,8,24,.68);backdrop-filter:blur(7px);animation:mapFade .25s ease }
+@keyframes mapFade { from{opacity:0} }
+.teleport-map-frame { position:relative;width:min(820px,calc(100% - 18px));height:min(610px,86dvh);padding:24px;border:4px solid #80639f;background:linear-gradient(145deg,rgba(41,31,67,.98),rgba(21,18,42,.98));box-shadow:12px 12px 0 rgba(8,6,18,.58),0 0 42px rgba(190,132,236,.16);text-align:center;animation:mapIn .35s cubic-bezier(.2,.8,.2,1) }
+@keyframes mapIn { from{opacity:0;transform:scale(.94)} }
+.teleport-map-frame h2 { margin:4px 0 10px;font-family:Impact,"Arial Black",sans-serif;font-size:clamp(2rem,6vw,3.8rem);letter-spacing:.08em;color:#e9d0ff }
+.pixel-map { position:relative;overflow:hidden;height:calc(100% - 144px);min-height:300px;border:2px solid #59466f;background:radial-gradient(ellipse at 48% 46%,rgba(94,71,137,.42),transparent 58%),linear-gradient(155deg,#17152f,#282143 50%,#18172e);image-rendering:pixelated }
+.pixel-map:before,.pixel-map:after { content:none }
+.map-starfield { position:absolute;inset:0;opacity:.72;background-image:radial-gradient(#f4e5ff 1px,transparent 1px),radial-gradient(#bda9e8 1px,transparent 1px);background-size:61px 53px,97px 79px;background-position:13px 9px,39px 24px }
+.map-trail { position:absolute;height:3px;background:linear-gradient(90deg,transparent,#9e78bd,transparent);transform-origin:left center;opacity:.75 }
+.trail-one { left:11%;top:60%;width:20%;transform:rotate(-10deg) }.trail-two { left:29%;top:55%;width:21%;transform:rotate(8deg) }.trail-three { left:49%;top:61%;width:20%;transform:rotate(-12deg) }.trail-four { left:68%;top:54%;width:21%;transform:rotate(10deg) }
+.map-marker { position:absolute;width:132px;min-height:118px;padding:8px 4px;border:1px solid transparent;border-radius:8px;background:rgba(17,15,37,.22);color:#fff;text-align:center;font-size:.68rem;font-weight:900;cursor:pointer;transform:translate(-50%,-50%);transition:background .18s,border-color .18s,transform .18s }
+.map-marker span { position:relative;display:block;width:48px;height:48px;margin:0 auto 8px;border:2px solid rgba(238,224,255,.75);border-radius:50%;box-shadow:0 0 0 7px rgba(177,132,219,.11),0 0 20px #bb86df;animation:markerPulse 1.8s ease-in-out infinite }
+.map-marker .planet-home { background-color:#2477b7;background-image:radial-gradient(ellipse at 29% 31%,#64a54f 0 15%,transparent 16%),radial-gradient(ellipse at 55% 40%,#88a55b 0 13%,transparent 14%),radial-gradient(ellipse at 66% 64%,#6f8f49 0 12%,transparent 13%),radial-gradient(ellipse at 35% 70%,#a28250 0 9%,transparent 10%),radial-gradient(ellipse at 29% 22%,rgba(255,255,255,.92) 0 7%,transparent 8%),radial-gradient(ellipse at 72% 45%,rgba(255,255,255,.78) 0 6%,transparent 7%),linear-gradient(140deg,#55b5e5,#1762a1 68%,#103d76);box-shadow:0 0 0 7px rgba(177,132,219,.11),0 0 18px #58b9ef }
+.map-marker .planet-about { background:radial-gradient(circle at 33% 30%,#c9eea0 0 12%,transparent 13%),linear-gradient(145deg,#7fd0ae,#28636d 62%,#263953) }
+.map-marker .planet-projects { background:radial-gradient(circle at 34% 29%,#bee4ff 0 12%,transparent 13%),linear-gradient(145deg,#6a92dd,#44376e 58%,#242647) }
+.map-marker .planet-skills { background:radial-gradient(circle at 36% 30%,#e4ffb2 0 13%,transparent 14%),linear-gradient(145deg,#9ecf78,#398475 55%,#31506b) }
+.map-marker .planet-contact { background:radial-gradient(circle at 33% 28%,#fff0b0 0 12%,transparent 13%),linear-gradient(145deg,#f3a277,#a34b77 60%,#49305f) }
+.map-marker span:after { content:"";position:absolute;left:10px;top:12px;width:5px;height:4px;background:rgba(255,255,255,.72);box-shadow:13px 11px rgba(255,255,255,.26),-4px 18px rgba(22,24,55,.35) }
+.map-marker b { display:block;margin:0 auto;padding:5px 4px;color:#fff2dc;text-shadow:0 2px #19142c;font-size:.68rem }
+.map-marker small { display:block;color:#b9a9d8;font-size:.48rem;letter-spacing:.1em }
+.map-marker:hover,.map-marker.selected { background:rgba(151,113,193,.2);border-color:#b58ada;transform:translate(-50%,-50%) scale(1.08) }
+.map-marker:hover span,.map-marker.selected span { box-shadow:0 0 0 9px rgba(216,173,246,.2),0 0 34px #d8aaff }
+@keyframes markerPulse { 50%{box-shadow:0 0 0 10px rgba(177,132,219,.08),0 0 28px #bb86df} }
+.marker-home { left:10%;top:68% }.marker-about { left:29%;top:55% }.marker-projects { left:49%;top:64% }.marker-skills { left:68%;top:49% }.marker-contact { left:88%;top:63% }
+.map-instruction { margin:9px 0 0;color:#a994c6;font-size:.58rem;letter-spacing:.14em }
+.tutorial { position:absolute; z-index:11; left:50%; bottom:28px; transform:translateX(-50%); padding:10px 14px; border:2px solid rgba(199,170,232,.38); border-radius:4px; background:rgba(25,21,43,.86); font-size:.68rem; white-space:nowrap; box-shadow:0 8px 20px rgba(12,9,24,.35); }
+.tutorial b { color:#ddbaff; } .tutorial i { display:inline-block; width:14px; }
+.interaction-hint { position:absolute; z-index:12; left:50%; bottom:88px; transform:translateX(-50%); max-width:calc(100% - 30px); padding:9px 12px; border:2px solid #a88bc8; background:#211936; color:#f4edff; text-align:center; font-size:.72rem; font-weight:900; box-shadow:5px 5px 0 rgba(12,9,24,.45); }
+.discovery { position:absolute; z-index:15; right:18px; bottom:18px; min-width:220px; padding:12px 14px; border-left:4px solid #cf9cff; background:rgba(29,24,48,.94); box-shadow:0 8px 24px rgba(12,9,24,.4); animation:noticeIn .4s ease; }
+@keyframes noticeIn { from { opacity:0; transform:translateX(30px); } }
+.overlay-panel { position:absolute; z-index:30; inset:0; display:grid; place-items:center; padding:20px; background:rgba(13,11,25,.68); backdrop-filter:blur(5px); }
+.panel-frame { position:relative; width:min(780px,calc(100% - 20px)); max-height:min(82dvh,680px); overflow:auto; border:4px solid #745a92; border-radius:3px; background:linear-gradient(145deg,#25203e,#18172b); box-shadow:12px 12px 0 rgba(10,8,20,.6); animation:panelIn .25s ease-out; }
+@keyframes panelIn { from { opacity:0; transform:scale(.96) translateY(12px); } }
+.panel-close { position:absolute; z-index:2; right:10px; top:10px; width:38px; height:38px; border:2px solid #9171ad; border-radius:50%; color:white; background:#31294b; font-size:1.4rem; cursor:pointer; }
+.panel-inner { padding:38px; }
+.panel-inner h2 { margin:0 0 18px; color:#dcc1f5; font-family:Impact,"Arial Black",sans-serif; font-size:clamp(2rem,6vw,4rem); letter-spacing:.04em; }
+.panel-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.about-grid .info-card:last-child { grid-column:1/-1; }
+.info-card { min-height:105px; padding:16px; border:2px solid #55466d; background:#201d38; }
+.info-card h3 { margin:0 0 8px; color:#d0aaf0; } .info-card p { margin:0; color:#dcd5e8; line-height:1.45; }
+.project-card { border:2px solid #55466d; background:#201d38; overflow:hidden; }
+.project-card img { display:block; width:100%; height:150px; object-fit:cover; image-rendering:pixelated; background:linear-gradient(135deg,#48395f,#252441); }
+.project-card div { padding:14px; }
+.project-card h3 { margin:0 0 8px; } .project-card p { color:#ccc4db; line-height:1.4; }
+.skill-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+.skill-badge { aspect-ratio:1; display:grid; place-items:center; text-align:center; border:3px solid #76589a; background:#31264c; box-shadow:inset 0 0 0 5px #26203f; font-weight:900; }
+.skill-badge span { display:block; font-size:1.7rem; color:#d7b2ff; }
+.pause-frame { width:min(380px,calc(100% - 30px)); padding:28px; border:4px solid #745a92; background:#211d38; text-align:center; box-shadow:10px 10px 0 rgba(10,8,20,.55); }
+.pause-frame h2 { margin:2px 0 20px; font-family:Impact,"Arial Black",sans-serif; font-size:3.2rem; letter-spacing:.12em; }
+.menu-button { display:block; width:100%; margin:8px 0; padding:13px; border:2px solid #745a92; color:white; background:#30264a; font-weight:900; letter-spacing:.08em; cursor:pointer; }
+.touch-controls { position:absolute; z-index:14; inset:auto 12px calc(12px + env(safe-area-inset-bottom,0px)); height:112px; display:flex; justify-content:space-between; pointer-events:none; }
+.touch-group { display:flex; align-items:flex-end; gap:9px; pointer-events:auto; }
+.touch-controls button { width:68px; height:68px; border:3px solid rgba(226,204,255,.68); border-radius:50%; color:white; background:rgba(40,31,65,.68); box-shadow:0 7px 18px rgba(12,9,24,.28); font-size:1.25rem; font-weight:900; touch-action:none; user-select:none; }
+.touch-controls button.active { transform:translateY(4px) scale(.96); background:rgba(133,91,173,.82); }
+.touch-controls .jump-control { width:82px; height:82px; border-radius:18px 18px 30px 30px; }
+.touch-controls [data-control="run"] { border-radius:12px; width:58px; height:58px; align-self:flex-end; font-size:.68rem; }
+.project-tabs { display:flex; gap:8px; margin-bottom:14px; }
+.project-tab { flex:1; min-height:42px; border:2px solid #745a92; color:#ddd3e9; background:#30264a; font-size:.68rem; font-weight:900; cursor:pointer; }
+.project-tab.active { color:#fff; background:#68508b; box-shadow:inset 0 -4px #b98ad1; }
+.project-slide { max-width:620px; margin:auto; }
+.rotation-hint { position:absolute; z-index:40; left:50%; bottom:10px; transform:translateX(-50%); padding:8px 12px; border:2px solid #80659b; background:#211936; font-size:.72rem; }
+@media (max-width:760px) { .hud { top:env(safe-area-inset-top,6px); left:6px; right:6px; } .location-indicator { height:38px; max-width:150px; font-size:.58rem; } .icon-button { width:38px; height:38px; } .remote-menu { right:43px; top:44px; } .tutorial { display:none; } .panel-inner { padding:28px 18px; } .panel-grid { grid-template-columns:1fr; } .skill-grid { grid-template-columns:repeat(2,1fr); } .touch-controls button { width:58px; height:58px; } .touch-controls .jump-control { width:70px; height:70px; } }
+@media (max-width:760px) {
+  .teleport-map-frame { height:min(580px,88dvh);padding:14px }.teleport-map-frame h2 { font-size:2rem }
+  .pixel-map { height:calc(100% - 148px);min-height:300px }
+  .map-marker { width:100px;min-height:104px;padding:5px 1px }.map-marker span { width:39px;height:39px }.map-marker b {font-size:.58rem}.map-marker small {font-size:.41rem}.marker-home { left:10% }.marker-about { left:29% }.marker-projects { left:49% }.marker-skills { left:69% }.marker-contact { left:89% }
+}

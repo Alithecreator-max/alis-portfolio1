@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#25243f"/>
+  <rect x="22" y="22" width="596" height="316" rx="4" fill="#30294a" stroke="#8469a2" stroke-width="5"/>
+  <path d="M320 125l28 28-28 28-28-28z" fill="#c99cff"/>
+  <text x="320" y="225" fill="#ded2ef" font-family="sans-serif" font-size="24" text-anchor="middle">HOUR OF CODE SCREENSHOT</text>
+</svg>
