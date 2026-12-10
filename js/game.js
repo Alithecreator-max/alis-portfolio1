@@ -1,11 +1,11 @@
 import {Player} from './player.js';
 import {Camera} from './camera.js';
-import {WORLD_WIDTH,WORLD_HEIGHT,getPlatforms,getPlanetBounds,drawWorld,drawPlanetSurface,drawRocketSite,drawSpacecraft} from './world.js';
+import {WORLD_WIDTH,WORLD_HEIGHT,getPlatforms,getPlanetBounds,drawWorld,drawPlanetSurface,drawRocketSite,drawSpacecraft} from './world.js?v=20261211';
 import {moveAndCollide} from './physics.js';
 import {checkpoints,nearestCheckpoint,drawCheckpoints} from './checkpoints.js';
 import {Teleport} from './teleport.js';
-import {UI} from './ui.js';
-import {AudioManager} from './audio.js';
+import {UI} from './ui.js?v=20261211';
+import {AudioManager} from './audio.js?v=20261211-music';
 
 export class Game {
   constructor(){
@@ -43,7 +43,10 @@ export class Game {
       if(e.code==='KeyE')this.interact();
       if(e.code==='KeyF')this.toggleTeleportMap();
       if(e.code==='Escape'){
-        if(!document.querySelector('#teleport-map').classList.contains('hidden'))this.closeTeleportMap();
+        const map=document.querySelector('#teleport-map');
+        const info=document.querySelector('#info-panel');
+        if(!map.classList.contains('hidden'))this.closeTeleportMap();
+        else if(!info.classList.contains('hidden'))this.closeCheckpoint();
         else this.togglePause();
       }
     });

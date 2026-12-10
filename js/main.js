@@ -1,9 +1,22 @@
-import {Game} from './game.js';
+import {Game} from './game.js?v=20261211-music';
 
 const game=new Game();
+const musicToggle=document.querySelector('#music-toggle');
+const musicVolume=document.querySelector('#music-volume');
+const musicVolumeValue=document.querySelector('#music-volume-value');
+function updateMusicControls(){
+  const enabled=game.audio.musicEnabled;
+  musicToggle.textContent=`MUSIC ${enabled?'ON':'OFF'}`;
+  musicToggle.setAttribute('aria-pressed',String(enabled));
+  musicToggle.setAttribute('aria-label',`Turn background music ${enabled?'off':'on'}`);
+  musicVolume.value=String(game.audio.musicVolume);
+  musicVolumeValue.textContent=`${Math.round(game.audio.musicVolume*100)}%`;
+}
+updateMusicControls();
 const start=document.querySelector('#start-button');
 start.addEventListener('click',()=>{
   game.audio.ensure();
+  game.audio.startMusic();
   game.start();
 });
 
@@ -27,9 +40,18 @@ document.addEventListener('click',event=>{
 document.querySelector('#panel-close').addEventListener('click',()=>game.closeCheckpoint());
 document.querySelector('#mute-button').addEventListener('click',e=>{
   const enabled=game.audio.toggle(); e.currentTarget.textContent=enabled?'♪':'×';
+  e.currentTarget.setAttribute('aria-label',enabled?'Mute sound effects':'Enable sound effects');
 });
 document.querySelector('#pause-menu-mute').addEventListener('click',e=>{
-  const enabled=game.audio.toggle(); e.currentTarget.textContent=`SOUND: ${enabled?'ON':'OFF'}`;
+  const enabled=game.audio.toggle(); e.currentTarget.textContent=`SFX: ${enabled?'ON':'OFF'}`;
+});
+musicToggle.addEventListener('click',()=>{
+  game.audio.toggleMusic();
+  updateMusicControls();
+});
+musicVolume.addEventListener('input',event=>{
+  game.audio.setMusicVolume(event.currentTarget.value);
+  musicVolumeValue.textContent=`${Math.round(game.audio.musicVolume*100)}%`;
 });
 
 function orientationHint(){

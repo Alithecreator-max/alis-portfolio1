@@ -4,5 +4,13 @@ body { font-family: "Trebuchet MS", "Segoe UI", sans-serif; color: #f8f4ff; }
 button { font: inherit; }
 .hidden { display: none !important; }
 #game-shell { position: fixed; inset: 0; width: 100vw; height: 100dvh; overflow: hidden; touch-action: none; }
-.site-footer { position:fixed; z-index:10; left:0; right:0; bottom:0; height:24px; display:flex; align-items:center; justify-content:space-between; padding:0 12px; background:rgba(17,14,29,.88); color:#a99db8; font-size:.58rem; letter-spacing:.08em; pointer-events:auto; }
-.site-footer a { color:#d9b8f2; text-decoration:none; }
+.site-footer { position:fixed; z-index:10; left:0; right:0; bottom:0; height:32px; display:flex; align-items:center; justify-content:space-between; padding:0 12px; background:rgba(17,14,29,.88); color:#a99db8; font-size:.58rem; letter-spacing:.08em; pointer-events:auto; }
+.site-footer .github-profile-link { display:flex; flex:0 0 auto; align-items:center; gap:9px; color:#e7e5eb; font-size:.68rem; letter-spacing:0; line-height:1; text-decoration:none; white-space:nowrap; transition:opacity .16s ease,color .16s ease; }
+.site-footer .github-profile-link > img { display:block; flex:0 0 24px; width:24px; height:24px; min-width:24px; max-width:24px; min-height:24px; max-height:24px; object-fit:contain; }
+.site-footer .github-profile-link:hover,.site-footer .github-profile-link:focus-visible { color:#fff; opacity:.78; }
+.github-profile-card-link,.instagram-profile-card-link { display:inline-flex; align-items:center; gap:8px; color:#e7e5eb; text-decoration:none; transition:opacity .16s ease,color .16s ease; }
+.github-profile-card-link img,.instagram-profile-card-link img { display:block; flex:0 0 24px; width:24px; height:24px; min-width:24px; max-width:24px; min-height:24px; max-height:24px; object-fit:contain; }
+.github-profile-card-link:hover,.github-profile-card-link:focus-visible,.instagram-profile-card-link:hover,.instagram-profile-card-link:focus-visible { color:#fff; opacity:.78; }
+.contact-link { color:#dcbaff; text-decoration:none; transition:color .16s ease; }
+.contact-link:hover,.contact-link:focus-visible { color:#fff; }
+@media (max-width:360px) { .site-footer > span { display:none; } .site-footer { justify-content:flex-end; } }

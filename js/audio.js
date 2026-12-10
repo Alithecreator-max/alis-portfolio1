@@ -1,6 +1,34 @@
 export class AudioManager {
-  constructor(){ this.enabled=true; this.ctx=null; }
+  constructor(){
+    this.enabled=true;
+    this.ctx=null;
+    const savedMusicEnabled=localStorage.getItem('ali-portfolio-music-enabled');
+    const savedMusicVolume=localStorage.getItem('ali-portfolio-music-volume');
+    const parsedVolume=savedMusicVolume===null?NaN:Number(savedMusicVolume);
+    this.musicEnabled=savedMusicEnabled===null||savedMusicEnabled==='true';
+    this.musicVolume=Number.isFinite(parsedVolume)?Math.max(0,Math.min(1,parsedVolume)):.35;
+    this.music=new Audio(new URL('../assets/audio/flowerbed_fields.ogg',import.meta.url));
+    this.music.loop=true;
+    this.music.preload='auto';
+    this.music.volume=this.musicVolume;
+  }
   ensure(){ if(!this.ctx) this.ctx=new (window.AudioContext||window.webkitAudioContext)(); if(this.ctx.state==='suspended') this.ctx.resume(); }
+  startMusic(){
+    if(!this.musicEnabled||!this.music.paused)return;
+    const playback=this.music.play();
+    if(playback)playback.catch(error=>console.warn('Background music could not start:',error));
+  }
+  toggleMusic(){
+    this.musicEnabled=!this.musicEnabled;
+    localStorage.setItem('ali-portfolio-music-enabled',String(this.musicEnabled));
+    if(this.musicEnabled)this.startMusic();else this.music.pause();
+    return this.musicEnabled;
+  }
+  setMusicVolume(value){
+    this.musicVolume=Math.max(0,Math.min(1,Number(value)));
+    this.music.volume=this.musicVolume;
+    localStorage.setItem('ali-portfolio-music-volume',String(this.musicVolume));
+  }
   tone(freq,duration=.12,type='square',volume=.025){
     if(!this.enabled)return; this.ensure();
     const o=this.ctx.createOscillator(), g=this.ctx.createGain();

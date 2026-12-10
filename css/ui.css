@@ -89,3 +89,16 @@
   .project-media-grid { grid-template-columns:1fr; gap:10px; }
   .project-text { padding:16px; }
 }
+.music-controls { display:flex; align-items:center; gap:5px; pointer-events:auto; }
+.music-toggle { min-width:76px; height:42px; padding:0 8px; border:2px solid rgba(205,178,239,.5); border-radius:22px; color:#fff; background:rgba(31,25,51,.88); font-size:.58rem; font-weight:900; letter-spacing:.04em; cursor:pointer; }
+.music-toggle[aria-pressed="false"] { color:#b9afc5; background:rgba(31,25,51,.62); }
+.music-volume-control { display:flex; align-items:center; gap:4px; }
+.music-volume-control input { width:72px; height:28px; margin:0; accent-color:#c6a0e8; cursor:pointer; }
+.music-volume-control output { width:26px; color:#e7d8f6; font-size:.55rem; text-align:right; }
+@media (max-width:760px) {
+  .hud { gap:4px; }
+  .location-indicator { min-width:0; max-width:100px; overflow:hidden; padding:0 8px; font-size:.52rem; text-overflow:ellipsis; white-space:nowrap; }
+  .music-toggle { min-width:64px; height:38px; padding:0 6px; font-size:.52rem; }
+  .music-volume-control input { width:54px; }
+  .music-volume-control output { width:22px; font-size:.5rem; }
+}

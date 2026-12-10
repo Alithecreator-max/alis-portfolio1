@@ -86,6 +86,7 @@ function drawPlanetWorld(ctx,camera,time,planet,centerX){
     ctx.fillRect(sx,sy,i%7===0?2:1,i%7===0?2:1);
   }
   ctx.globalAlpha=1;
+  if(planet==='about'||planet==='projects'||planet==='skills'||planet==='contact')drawDistantUfos(ctx,time,w,h,planet);
   ctx.translate(-camera.x*.12,0);
   const orbX=w*.72+Math.sin(time*.0003)*22;
   ctx.strokeStyle=`${palette.orbit}55`;ctx.lineWidth=2;
@@ -119,6 +120,37 @@ function drawPlanetWorld(ctx,camera,time,planet,centerX){
     }
   }
   drawAlienFlora(ctx,time,palette,centerX,planet);
+  ctx.restore();
+}
+
+function drawDistantUfos(ctx,time,width,height,planet){
+  const planetPhase={about:0,projects:.19,skills:.38,contact:.57}[planet]||0;
+  const scale=Math.max(.65,Math.min(1.1,width/1100,height/750));
+  const ufos=[
+    {period:126000,phase:planetPhase*Math.PI*2,reverse:false,baseY:.2,amplitude:.045,frequency:.00016},
+    {period:168000,phase:(planetPhase+.43)*Math.PI*2,reverse:true,baseY:.36,amplitude:.035,frequency:.00012}
+  ];
+  ctx.save();
+  ctx.fillStyle='#07070c';
+  for(const ufo of ufos){
+    const flightAngle=time*Math.PI*2/ufo.period+ufo.phase;
+    const x=width*(.5+(ufo.reverse?-.39:.39)*Math.sin(flightAngle));
+    const y=height*(ufo.baseY+Math.sin(time*ufo.frequency+ufo.phase*8)*ufo.amplitude);
+    ctx.save();
+    ctx.globalAlpha=.2;
+    ctx.translate(x,y);
+    ctx.rotate(Math.sin(time*.00018+ufo.phase*6)*.045);
+    ctx.scale(scale,scale);
+    ctx.beginPath();
+    ctx.moveTo(-26,1);ctx.lineTo(-19,-4);ctx.lineTo(-11,-6);
+    ctx.lineTo(-8,-11);ctx.lineTo(-4,-13);ctx.lineTo(4,-13);
+    ctx.lineTo(8,-11);ctx.lineTo(11,-6);ctx.lineTo(19,-4);
+    ctx.lineTo(26,1);ctx.lineTo(19,5);ctx.lineTo(-19,5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillRect(-10,5,20,2);
+    ctx.restore();
+  }
   ctx.restore();
 }
 

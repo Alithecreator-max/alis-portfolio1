@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#171329">
   <title>Ali Suleymanov — 2D Portfolio Adventure</title>
-  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="./css/style.css?v=20261211">
   <link rel="stylesheet" href="./css/game.css">
-  <link rel="stylesheet" href="./css/ui.css">
+  <link rel="stylesheet" href="./css/ui.css?v=20261211-music">
 </head>
 <body>
   <main id="game-shell" aria-label="Ali Suleymanov portfolio game">
@@ -36,7 +36,14 @@
     <header id="hud" class="hud hidden" aria-label="Game navigation">
       <button id="pause-button" class="icon-button" type="button" aria-label="Pause">Ⅱ</button>
       <div id="location-indicator" class="location-indicator">HOME TERRITORY</div>
-      <button id="mute-button" class="icon-button" type="button" aria-label="Mute sound">♪</button>
+      <div class="music-controls" aria-label="Background music controls">
+        <button id="music-toggle" class="music-toggle" type="button" aria-pressed="true" aria-label="Turn background music off">MUSIC ON</button>
+        <div class="music-volume-control">
+          <input id="music-volume" type="range" min="0" max="1" step="0.01" value="0.35" aria-label="Background music volume">
+          <output id="music-volume-value" for="music-volume">35%</output>
+        </div>
+      </div>
+      <button id="mute-button" class="icon-button" type="button" aria-label="Mute sound effects">♪</button>
     </header>
 
     <div id="tutorial" class="tutorial hidden" aria-live="polite">
@@ -60,7 +67,7 @@
         <button id="resume-button" class="menu-button" type="button">RESUME</button>
         <button id="main-menu-button" class="menu-button" type="button">MAIN MENU</button>
         <button id="restart-button" class="menu-button" type="button">RESTART</button>
-        <button id="pause-menu-mute" class="menu-button" type="button">SOUND: ON</button>
+        <button id="pause-menu-mute" class="menu-button" type="button">SFX: ON</button>
       </div>
     </section>
 
@@ -100,8 +107,11 @@
   </main>
   <footer id="site-footer" class="site-footer">
     <span>ALI SULEYMANOV · SITE 1101</span>
-    <a href="#" aria-label="GitHub repository">GitHub ↗</a>
+    <a class="github-profile-link" href="https://github.com/Alithecreator-max" target="_blank" rel="noopener noreferrer" aria-label="GitHub profile: Alithecreator-max">
+      <img src="./assets/github-mark.svg" width="24" height="24" alt="" aria-hidden="true">
+      <span>Alithecreator-max</span>
+    </a>
   </footer>
-  <script type="module" src="./js/main.js"></script>
+  <script type="module" src="./js/main.js?v=20261211-music"></script>
 </body>
 </html>
