@@ -1,10 +1,10 @@
 import {Player} from './player.js';
 import {Camera} from './camera.js';
-import {WORLD_WIDTH,WORLD_HEIGHT,getPlatforms,getPlanetBounds,drawWorld,drawPlanetSurface,drawRocketSite,drawSpacecraft} from './world.js?v=20261211';
+import {WORLD_WIDTH,WORLD_HEIGHT,getPlatforms,getPlanetBounds,drawWorld,drawPlanetSurface,drawRocketSite,drawSpacecraft} from './world.js?v=20261211-mobile4';
 import {moveAndCollide} from './physics.js';
 import {checkpoints,nearestCheckpoint,drawCheckpoints} from './checkpoints.js';
 import {Teleport} from './teleport.js';
-import {UI} from './ui.js?v=20261211';
+import {UI} from './ui.js?v=20261211-welcome1';
 import {AudioManager} from './audio.js?v=20261211-music';
 
 export class Game {
@@ -25,22 +25,31 @@ export class Game {
     this.currentLocation='HOME TERRITORY';
     this.currentPlanet='home';
     this.planetGravity={home:1500,about:780,projects:620,skills:900,contact:720};
-    this.rocketMode='idle';
+    this.setRocketMode('idle');
     this.rocketProgress=0;
     this.spaceTravel=null;
     this.landFlash=0;
     this.resize();
     this.bindEvents();
   }
+  setRocketMode(mode){
+    this.rocketMode=mode;
+    document.querySelectorAll('[data-control="teleport"]').forEach(button=>{
+      button.classList.toggle('hidden',mode!=='boarded');
+    });
+  }
   bindEvents(){
     addEventListener('resize',()=>this.resize());
+    addEventListener('orientationchange',()=>this.resize());
+    window.visualViewport?.addEventListener('resize',()=>this.resize());
     addEventListener('keydown',e=>{
+      if(e.target===document.querySelector('#interaction-hint')&&e.code==='Space')return;
       if(['ArrowLeft','ArrowRight','Space','KeyA','KeyD','KeyE','KeyF','Escape'].includes(e.code))e.preventDefault();
       if(e.code==='KeyA'||e.code==='ArrowLeft')this.keys.left=true;
       if(e.code==='KeyD'||e.code==='ArrowRight')this.keys.right=true;
       if(e.code==='ShiftLeft'||e.code==='ShiftRight')this.keys.run=true;
       if(e.code==='Space'||e.code==='ArrowUp')this.jump();
-      if(e.code==='KeyE')this.interact();
+      if(e.code==='KeyE'&&!e.repeat)this.interact();
       if(e.code==='KeyF')this.toggleTeleportMap();
       if(e.code==='Escape'){
         const map=document.querySelector('#teleport-map');
@@ -73,12 +82,15 @@ export class Game {
       button.addEventListener('pointercancel',release);
       button.addEventListener('pointerleave',release);
     });
+    document.querySelector('#interaction-hint').addEventListener('click',()=>this.interact());
   }
   resize(){
-    const dpr=Math.min(window.devicePixelRatio||1,2);
-    this.canvas.width=Math.round(innerWidth*dpr);
-    this.canvas.height=Math.round(innerHeight*dpr);
-    this.canvas.style.width=`${innerWidth}px`; this.canvas.style.height=`${innerHeight}px`;
+    const bounds=this.canvas.getBoundingClientRect();
+    this.pixelRatio=Math.min(window.devicePixelRatio||1,2);
+    this.viewWidth=Math.max(1,bounds.width||window.innerWidth);
+    this.viewHeight=Math.max(1,bounds.height||window.innerHeight);
+    this.canvas.width=Math.round(this.viewWidth*this.pixelRatio);
+    this.canvas.height=Math.round(this.viewHeight*this.pixelRatio);
     this.ctx.imageSmoothingEnabled=false;
   }
   start(){
@@ -121,19 +133,19 @@ export class Game {
     if(!this.running||this.paused||this.teleport.active||this.spaceTravel||!document.querySelector('#teleport-map').classList.contains('hidden'))return;
     if(this.isNearDock()){
       if(this.rocketMode==='idle'){
-        this.rocketMode='emerging';
+        this.setRocketMode('emerging');
         this.rocketProgress=0;
         this.keys.left=false;this.keys.right=false;this.player.vx=0;
         this.audio.interact();
       }else if(this.rocketMode==='ready'||this.rocketMode==='docked'){
-        this.rocketMode='boarding';
+        this.setRocketMode('boarding');
         this.rocketProgress=0;
         this.boardingStartX=this.player.x;
         this.player.boardingProgress=0;
         this.player.interactTimer=.7;
         this.audio.interact();
       }else if(this.rocketMode==='boarded'){
-        this.rocketMode='docked';
+        this.setRocketMode('docked');
         this.player.inShip=false;
         this.player.boardingProgress=0;this.player.interactTimer=0;
         this.player.x=this.getDockX()+94-this.player.w/2;
@@ -175,7 +187,7 @@ export class Game {
     this.keys.left=false;this.keys.right=false;this.keys.run=false;
     this.player.vx=0;this.player.vy=0;this.player.inShip=true;
     this.spaceTravel={destination:location,elapsed:0,duration:4.7,arrived:false};
-    this.rocketMode='launching';
+    this.setRocketMode('launching');
     this.audio.teleport();
   }
   togglePause(){
@@ -203,7 +215,7 @@ export class Game {
     this.player.x=300;this.player.y=692;this.player.vx=0;this.player.vy=0;this.player.grounded=true;this.player.jumpCount=0;this.player.running=false;
     this.player.astronaut=true;this.player.inShip=false;this.player.boardingProgress=0;
     this.camera.x=0;this.currentLocation='HOME TERRITORY';this.ui.setLocation(this.currentLocation);
-    this.currentPlanet='home';this.rocketMode='idle';this.rocketProgress=0;this.spaceTravel=null;
+    this.currentPlanet='home';this.setRocketMode('idle');this.rocketProgress=0;this.spaceTravel=null;
     this.closeTeleportMap();
     this.resume();
   }
@@ -215,7 +227,7 @@ export class Game {
     this.player.x=300;this.player.y=692;this.player.vx=0;this.player.vy=0;this.player.grounded=true;
     this.player.astronaut=true;this.player.inShip=false;this.player.boardingProgress=0;
     this.camera.x=0;this.currentPlanet='home';this.currentLocation='HOME TERRITORY';
-    this.rocketMode='idle';this.rocketProgress=0;this.spaceTravel=null;
+    this.setRocketMode('idle');this.rocketProgress=0;this.spaceTravel=null;
     this.ui.setLocation(this.currentLocation);this.closeTeleportMap();
     const intro=document.querySelector('#intro');
     intro.classList.remove('hidden');
@@ -263,12 +275,17 @@ export class Game {
   }
   updateHint(){
     const mobile=matchMedia('(pointer: coarse)').matches||navigator.maxTouchPoints>0;
+    const prefix=mobile?'TAP — INTERACT —':'E — INTERACT —';
     if(this.isNearDock()){
-      const hint=this.rocketMode==='boarded'?'EXIT SHIP':this.rocketMode==='emerging'||this.rocketMode==='boarding'||this.rocketMode==='launching'?'LAUNCH SEQUENCE':'ROCKET STATION';
-      this.ui.showHint(`${mobile?'TAP E': 'E'} — ${hint}`);
+      const hint=this.rocketMode==='boarded'
+        ?`${mobile?'TAP':'E'} — EXIT SHIP`
+        :this.rocketMode==='emerging'||this.rocketMode==='boarding'||this.rocketMode==='launching'
+          ?`${mobile?'TAP':'E'} — LAUNCH SEQUENCE`
+          :`${prefix} ROCKET STATION`;
+      this.ui.showHint(hint);
     }else{
       const nearby=nearestCheckpoint(this.player,this.currentPlanet,110);
-      this.ui.showHint(nearby?(mobile?`TAP INTERACT — ${nearby.name}`:`E — INTERACT — ${nearby.name}`):'');
+      this.ui.showHint(nearby?`${prefix} ${nearby.name}`:'');
     }
   }
   getDockX(){
@@ -290,13 +307,13 @@ export class Game {
     if(this.paused)return;
     if(this.rocketMode==='emerging'){
       this.rocketProgress=Math.min(1,this.rocketProgress+dt/1.65);
-      if(this.rocketProgress>=1)this.rocketMode='ready';
+      if(this.rocketProgress>=1)this.setRocketMode('ready');
     }else if(this.rocketMode==='boarding'){
       this.rocketProgress=Math.min(1,this.rocketProgress+dt/.8);
       this.player.boardingProgress=this.rocketProgress;
       this.player.x=this.boardingStartX+(this.getDockX()-18-this.boardingStartX)*this.rocketProgress;
       if(this.rocketProgress>=1){
-        this.rocketMode='boarded';
+        this.setRocketMode('boarded');
         this.player.inShip=true;
         this.player.astronaut=true;
         this.player.boardingProgress=0;
@@ -327,7 +344,7 @@ export class Game {
     }
     if(trip.elapsed>=trip.duration){
       this.spaceTravel=null;
-      this.rocketMode='docked';
+      this.setRocketMode('docked');
       this.player.inShip=false;
       this.player.astronaut=true;
       this.player.grounded=true;
@@ -360,14 +377,14 @@ export class Game {
     const dockX=this.getDockX();
     drawRocketSite(ctx,this.camera,time,dockX,760,this.rocketMode,this.rocketProgress,this.player.inShip,this.currentPlanet==='home'?'#9b75c9':'#7adbf3');
     ctx.save();
-    ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+    ctx.setTransform(this.pixelRatio,0,0,this.pixelRatio,0,0);
     const nearby=nearestCheckpoint(this.player,this.currentPlanet,110);
     drawCheckpoints(ctx,this.camera,time,this.discovered,nearby?.id||null,this.currentPlanet);
     ctx.restore();
 
     if(!this.spaceTravel&&!this.player.inShip){
       ctx.save();
-      ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+      ctx.setTransform(this.pixelRatio,0,0,this.pixelRatio,0,0);
       ctx.translate(-this.camera.x,-this.camera.y);
       const shadowWidth=this.player.grounded?30:22;
       ctx.globalAlpha=this.player.grounded?.28:.12;
@@ -399,8 +416,8 @@ export class Game {
   }
   drawRocketDirection(ctx,time){
     if(this.rocketMode==='boarded'||this.spaceTravel)return;
-    const dpr=Math.min(devicePixelRatio||1,2);
-    const width=this.canvas.width/dpr,height=this.canvas.height/dpr;
+    const dpr=this.pixelRatio;
+    const width=this.viewWidth,height=this.viewHeight;
     const screenX=this.getDockX()-this.camera.x;
     if(screenX>=100&&screenX<=width-100)return;
     const pointsRight=screenX>width/2;
@@ -423,25 +440,26 @@ export class Game {
     ctx.restore();
   }
   drawSpaceTravel(time){
-    const ctx=this.ctx,dpr=Math.min(devicePixelRatio||1,2);
+    const ctx=this.ctx,dpr=this.pixelRatio;
+    const width=this.viewWidth,height=this.viewHeight;
     const elapsed=this.spaceTravel.elapsed;
     const fade=Math.min(1,elapsed/.7,(this.spaceTravel.duration-elapsed)/.9);
     ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);
     ctx.globalAlpha=Math.max(0,fade);
-    const gradient=ctx.createLinearGradient(0,0,0,innerHeight);
+    const gradient=ctx.createLinearGradient(0,0,0,height);
     gradient.addColorStop(0,'#080b22');gradient.addColorStop(.58,'#29214c');gradient.addColorStop(1,'#75547e');
-    ctx.fillStyle=gradient;ctx.fillRect(0,0,innerWidth,innerHeight);
+    ctx.fillStyle=gradient;ctx.fillRect(0,0,width,height);
     ctx.fillStyle='rgba(245,233,255,.9)';
     for(let i=0;i<48;i++){
-      const x=(i*163+time*(.05+(i%4)*.03))%innerWidth;
-      const y=(i*89)%innerHeight;
+      const x=(i*163+time*(.05+(i%4)*.03))%width;
+      const y=(i*89)%height;
       ctx.fillRect(x,y,i%6===0?3:2,i%6===0?3:2);
     }
     const progress=Math.min(1,elapsed/this.spaceTravel.duration);
     if(elapsed>1.8){
       const palette={about:['#75c6ad','#b4ed9b'],projects:['#777fd2','#b8d7ff'],skills:['#81b879','#dbf0a2'],contact:['#c06c82','#ffd49c'],home:['#78956b','#f4bd86']}[this.spaceTravel.destination]||['#75c6ad','#b4ed9b'];
       const radius=18+Math.min(1,(elapsed-1.8)/2.3)*72;
-      const planetX=innerWidth*.82,planetY=innerHeight*.63;
+      const planetX=width*.82,planetY=height*.63;
       ctx.fillStyle=palette[0];ctx.beginPath();ctx.arc(planetX,planetY,radius,0,Math.PI*2);ctx.fill();
       if(this.spaceTravel.destination!=='home')drawPlanetSurface(ctx,this.spaceTravel.destination,planetX,planetY,radius/62);
       ctx.fillStyle=palette[1];ctx.fillRect(planetX-radius*.55,planetY-radius*.2,radius*.7,Math.max(4,radius*.16));
@@ -449,8 +467,8 @@ export class Game {
       ctx.strokeStyle=`${palette[1]}99`;ctx.lineWidth=2;
       ctx.beginPath();ctx.ellipse(planetX,planetY,radius*1.48,radius*.36,-.16,0,Math.PI*2);ctx.stroke();
     }
-    const shipX=innerWidth*.5+(progress-.5)*innerWidth*.42;
-    const shipY=innerHeight*.54;
+    const shipX=width*.5+(progress-.5)*width*.42;
+    const shipY=height*.54;
     ctx.save();ctx.translate(shipX,shipY);ctx.rotate(-.08);drawSpacecraft(ctx,time,true,1.35);ctx.restore();
     ctx.fillStyle='#24203a';ctx.fillRect(shipX+15,shipY-48,31,16);
     ctx.fillStyle='#eef1f6';ctx.fillRect(shipX+24,shipY-45,10,14);
@@ -459,7 +477,7 @@ export class Game {
     const destination=checkpoints.find(c=>c.id===this.spaceTravel.destination);
     ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.fillStyle='#efe5ff';ctx.font='700 18px monospace';
-    ctx.fillText(elapsed<1.1?'ENGINES IGNITING':elapsed<2.8?'IN TRANSIT':`APPROACHING ${destination?.name||'DESTINATION'}`,innerWidth/2,innerHeight*.18);
+    ctx.fillText(elapsed<1.1?'ENGINES IGNITING':elapsed<2.8?'IN TRANSIT':`APPROACHING ${destination?.name||'DESTINATION'}`,width/2,height*.18);
     ctx.restore();
   }
 }

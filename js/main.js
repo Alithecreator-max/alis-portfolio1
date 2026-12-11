@@ -1,4 +1,4 @@
-import {Game} from './game.js?v=20261211-music';
+import {Game} from './game.js?v=20261211-welcome1';
 
 const game=new Game();
 const musicToggle=document.querySelector('#music-toggle');

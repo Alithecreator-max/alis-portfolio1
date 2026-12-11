@@ -49,10 +49,11 @@ export function drawWorld(ctx, camera, time, planet='home',centerX=300) {
     drawPlanetWorld(ctx,camera,time,planet,centerX);
     return;
   }
-  const w = ctx.canvas.width / devicePixelRatio;
-  const h = ctx.canvas.height / devicePixelRatio;
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  const w=ctx.canvas.width/dpr;
+  const h=ctx.canvas.height/dpr;
   ctx.save();
-  ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
   drawSky(ctx, w, h, camera.x, time);
   ctx.translate(-camera.x, -camera.y);
   drawMountains(ctx, camera.x, w, h);

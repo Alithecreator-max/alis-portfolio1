@@ -15,6 +15,7 @@ The project is compatible with GitHub Pages. Keep this folder structure and serv
 - A / D: Move
 - Space: Jump
 - E: Interact
+- Click or tap the nearby interaction prompt to perform the same interaction as E
 - Escape: Pause
 
-Mobile users receive simultaneous on-screen touch controls.
+Mobile users receive on-screen touch controls. The MAP control appears only while boarded in the Rocket Station rocket. The rotation hint stays clear of the HUD and controls and is hidden in landscape. The canvas and camera resize with the available viewport, including orientation changes.

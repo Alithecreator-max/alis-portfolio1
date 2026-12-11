@@ -42,11 +42,17 @@ export class UI {
   started(){this.intro.classList.add('hidden');this.hud.classList.remove('hidden')}
   showTouch(show){this.touch.classList.toggle('hidden',!show)}
   setLocation(name){document.querySelector('#location-indicator').textContent=name}
-  showHint(text){const el=document.querySelector('#interaction-hint');el.textContent=text;el.classList.toggle('hidden',!text)}
+  showHint(text){
+    const el=document.querySelector('#interaction-hint');
+    if(el.textContent!==text)el.textContent=text;
+    el.setAttribute('aria-label',text?`${text}. Activate to interact.`:'');
+    el.classList.toggle('hidden',!text);
+  }
   discover(text){const el=document.querySelector('#discovery');el.textContent=text;el.classList.remove('hidden');clearTimeout(this.discoveryTimer);this.discoveryTimer=setTimeout(()=>el.classList.add('hidden'),2600)}
   openPanel(location){
     const content=document.querySelector('#panel-content');
     this.info.classList.toggle('projects-panel',location==='projects');
+    this.info.classList.toggle('welcome-panel',location==='home');
     content.innerHTML=this.panelHTML(location);
     this.info.classList.remove('hidden');
     if(location==='projects'){
@@ -61,7 +67,7 @@ export class UI {
   closePanel(){
     this.stopProjectVideos();
     this.info.classList.add('hidden');
-    this.info.classList.remove('projects-panel');
+    this.info.classList.remove('projects-panel','welcome-panel');
   }
   selectProjectTab(id){
     if(!projectData.some(project=>project.id===id))return;
@@ -84,7 +90,7 @@ export class UI {
   closePause(){this.pause.classList.add('hidden')}
   panelHTML(location){
     const panels={
-      home:`<div class="panel-inner"><p class="eyebrow">WELCOME</p><h2 id="panel-title">ALI SULEYMANOV</h2><div class="panel-grid"><article class="info-card"><h3>Computer Science Student</h3><p>Studying at ADA University and learning to build thoughtful digital experiences.</p></article><article class="info-card"><h3>Personal Welcome</h3><p>Welcome to my interactive portfolio adventure. Explore the forest to discover my work and interests.</p></article></div></div>`,
+      home:`<div class="welcome-panel-inner"><header class="welcome-heading"><p class="eyebrow">WELCOME</p><h2 id="panel-title">ALI SULEYMANOV</h2><span class="welcome-underline" aria-hidden="true"></span></header><div class="welcome-card-grid"><article class="welcome-card"><span class="welcome-card-icon cap-icon" aria-hidden="true">🎓</span><h3>Computer Science Student</h3><p>Studying at ADA University and learning to build thoughtful digital experiences.</p></article><article class="welcome-card"><span class="welcome-card-icon star-icon" aria-hidden="true">⭐</span><h3>Personal Welcome</h3><p>Welcome to my interactive portfolio adventure. Explore the forest to discover my work and interests.</p></article></div><figure class="welcome-portrait"><img src="./assets/pictures/ali-profile.jpg" alt="Portrait of Ali Suleymanov" width="300" height="300"><span class="portrait-pixel pixel-one" aria-hidden="true"></span><span class="portrait-pixel pixel-two" aria-hidden="true"></span><span class="portrait-pixel pixel-three" aria-hidden="true"></span><span class="portrait-pixel pixel-four" aria-hidden="true"></span></figure></div>`,
       about:`<div class="panel-inner"><p class="eyebrow">THE JOURNEY</p><h2 id="panel-title">ABOUT ME</h2><div class="panel-grid about-grid"><article class="info-card"><h3>Background</h3><p>Computer Science student passionate about technology, programming, and problem-solving.</p></article><article class="info-card"><h3>Education</h3><p>Computer Science student at ADA University.</p></article><article class="info-card"><h3>Qualifications</h3><p>Interested in programming, logical thinking, and developing technical skills. Always eager to learn new technologies and improve my abilities.</p></article><article class="info-card"><h3>Activities & Interests</h3><p>Playing football and chess. I enjoy strategic thinking, competition, and staying active.</p></article><article class="info-card"><h3>Goals</h3><p>To become a skilled software developer, build meaningful projects, and continuously improve my knowledge of computer science.</p></article></div></div>`,
       projects:this.projectsPanelHTML(),
       skills:`<div class="panel-inner"><p class="eyebrow">SKILL ACHIEVEMENTS</p><h2 id="panel-title">MY SKILLS</h2><div class="skill-grid"><div class="skill-badge"><div><span>PY</span>PYTHON</div></div><div class="skill-badge"><div><span>‹/›</span>HTML</div></div><div class="skill-badge"><div><span>#</span>CSS</div></div><div class="skill-badge"><div><span>JS</span>JAVASCRIPT</div></div></div></div>`,
