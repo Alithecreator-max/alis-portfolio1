@@ -1,6 +1,6 @@
 import {Player} from './player.js';
 import {Camera} from './camera.js';
-import {WORLD_WIDTH,WORLD_HEIGHT,getPlatforms,getPlanetBounds,getRocketWindowCenterX,drawWorld,drawPlanetSurface,drawRocketSite,drawSpacecraft} from './world.js?v=20261211-explore1';
+import {WORLD_WIDTH,WORLD_HEIGHT,getPlatforms,getPlanetBounds,getRocketWindowCenterX,drawWorld,drawPlanetSurface,drawRocketSite,drawSpacecraft} from './world.js?v=20261211-visualaudit1';
 import {moveAndCollide} from './physics.js?v=20261211-explore1';
 import {checkpoints,nearestCheckpoint,drawCheckpoints} from './checkpoints.js?v=20261211-explore1';
 import {Teleport} from './teleport.js';
@@ -420,23 +420,31 @@ export class Game {
     const width=this.viewWidth,height=this.viewHeight;
     const screenX=this.getDockX()-this.camera.x;
     if(screenX>=100&&screenX<=width-100)return;
+    const compact=matchMedia('(pointer: coarse)').matches||navigator.maxTouchPoints>0;
     const pointsRight=screenX>width/2;
-    const boxWidth=Math.min(190,width-24);
-    const boxX=pointsRight?width-boxWidth-12:12;
-    const edgeX=pointsRight?boxX+boxWidth-22:boxX+22;
+    const boxWidth=Math.min(compact?158:190,width-(compact?20:24));
+    const boxX=pointsRight?width-boxWidth-(compact?10:12):(compact?10:12);
+    const edgeX=pointsRight?boxX+boxWidth-(compact?18:22):boxX+(compact?18:22);
     const centerY=Math.max(150,Math.min(height-145,height*.54));
+    const boxHeight=compact?30:40;
+    const boxTop=compact?15:22;
+    const arrowTip=compact?5:7;
+    const arrowBase=5;
+    const arrowHeight=compact?7:10;
     ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);
     ctx.globalAlpha=.78+.2*Math.sin(time*.006);
-    ctx.fillStyle='rgba(16,14,34,.86)';ctx.fillRect(boxX,centerY-22,boxWidth,40);
-    ctx.strokeStyle='#8feaff';ctx.lineWidth=2;ctx.strokeRect(boxX,centerY-22,boxWidth,40);
+    ctx.fillStyle='rgba(16,14,34,.86)';ctx.fillRect(boxX,centerY-boxTop,boxWidth,boxHeight);
+    ctx.strokeStyle='#8feaff';
+    if(compact)ctx.lineWidth=1;
+    ctx.strokeRect(boxX,centerY-boxTop,boxWidth,boxHeight);
     ctx.fillStyle='#8feaff';
     ctx.beginPath();
-    if(pointsRight){ctx.moveTo(edgeX+7,centerY);ctx.lineTo(edgeX-5,centerY-10);ctx.lineTo(edgeX-5,centerY+10)}
-    else{ctx.moveTo(edgeX-7,centerY);ctx.lineTo(edgeX+5,centerY-10);ctx.lineTo(edgeX+5,centerY+10)}
+    if(pointsRight){ctx.moveTo(edgeX+arrowTip,centerY);ctx.lineTo(edgeX-arrowBase,centerY-arrowHeight);ctx.lineTo(edgeX-arrowBase,centerY+arrowHeight)}
+    else{ctx.moveTo(edgeX-arrowTip,centerY);ctx.lineTo(edgeX+arrowBase,centerY-arrowHeight);ctx.lineTo(edgeX+arrowBase,centerY+arrowHeight)}
     ctx.closePath();ctx.fill();
-    ctx.fillStyle='#f0e9ff';ctx.font='900 11px monospace';
+    ctx.fillStyle='#f0e9ff';ctx.font=compact?'900 9px monospace':'900 11px monospace';
     ctx.textAlign=pointsRight?'left':'right';ctx.textBaseline='middle';
-    ctx.fillText('ROCKET STATION',pointsRight?boxX+12:boxX+boxWidth-12,centerY);
+    ctx.fillText('ROCKET STATION',pointsRight?boxX+(compact?10:12):boxX+boxWidth-(compact?10:12),centerY);
     ctx.restore();
   }
   drawSpaceTravel(time){

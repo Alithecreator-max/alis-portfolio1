@@ -593,3 +593,17 @@
 @media (max-width:380px) {
   #info-panel.planet-panel-skills .languages-heading { align-items:flex-start; flex-direction:column; gap:6px; }
 }
+@media (max-width:760px), (pointer:coarse) {
+  .interaction-hint {
+    max-width:calc(100% - 24px);
+    min-height:0;
+    padding:5px 8px;
+    border-width:1px;
+    font-size:.58rem;
+    line-height:1.2;
+    box-shadow:3px 3px 0 rgba(12,9,24,.45);
+  }
+}
+@media (orientation:landscape) and (max-height:500px) and (max-width:900px) {
+  .interaction-hint { padding:4px 7px; font-size:.58rem; }
+}

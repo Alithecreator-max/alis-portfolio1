@@ -5,6 +5,11 @@ export function getRocketWindowCenterX(worldX,facing=1) {
   return worldX+ROCKET_WINDOW_CENTER_OFFSET*(facing<0?-1:1);
 }
 const PLANET_HALF_WIDTH = 800;
+const homeMountainLayers = [
+  {color:'#5a4777',spacing:760,parallax:.08,peaks:[[210,505],[390,350],[650,760]]},
+  {color:'#714e7a',spacing:630,parallax:.16,peaks:[[180,520],[330,410],[520,760]]},
+  {color:'#49345f',spacing:510,parallax:.28,peaks:[[170,550],[300,470],[480,760]]}
+];
 const planetPlatformLayouts = {
   about:[[-365,570,180],[-155,475,165],[65,560,175],[285,470,175]],
   projects:[[-365,555,190],[-135,450,170],[90,550,180],[315,440,165]],
@@ -60,7 +65,7 @@ export function drawWorld(ctx, camera, time, planet='home',centerX=300) {
   ctx.setTransform(dpr,0,0,dpr,0,0);
   drawSky(ctx, w, h, camera.x, time);
   ctx.translate(-camera.x, -camera.y);
-  drawMountains(ctx, camera.x, w, h);
+  drawMountains(ctx,camera.x,camera.y,w,h);
   drawTrees(ctx);
   drawPlatforms(ctx);
   drawDetails(ctx, time);
@@ -85,7 +90,7 @@ function drawPlanetWorld(ctx,camera,time,planet,centerX){
   ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
   ctx.fillStyle='rgba(237,222,255,.62)';
   for(let i=0;i<64;i++){
-    const sx=(i*173-camera.x*(.04+(i%5)*.012))%w;
+    const sx=positiveModulo(i*173-camera.x*(.04+(i%5)*.012),w);
     const sy=(i*97)%Math.max(1,h*.68);
     ctx.globalAlpha=.35+.55*Math.abs(Math.sin(time*.001+i));
     ctx.fillRect(sx,sy,i%7===0?2:1,i%7===0?2:1);
@@ -360,16 +365,16 @@ function drawContactSurface(ctx,palette){
 
 function drawAlienRidges(ctx,cameraX,w,palette){
   for(let layer=0;layer<3;layer++){
-    const offset=cameraX*(.12+layer*.12);
+    const parallax=.12+layer*.12;
     const spacing=390-layer*24;
-    const start=Math.floor((cameraX-offset-400)/spacing)*spacing;
+    const start=cameraX*(1-parallax)-400;
     ctx.fillStyle=layer===0?'rgba(26,35,67,.48)':layer===1?'rgba(33,46,74,.68)':'rgba(36,48,68,.84)';
     ctx.beginPath();ctx.moveTo(start,760);
-    for(let i=0;i<14;i++){
-      const x=start+i*spacing;
+    let x=start;
+    for(;x<cameraX+w+spacing;x+=spacing){
       ctx.lineTo(x,760);ctx.lineTo(x+125,575-layer*layer*24);ctx.lineTo(x+245,650-layer*16);
     }
-    ctx.lineTo(w+40,760);ctx.closePath();ctx.fill();
+    ctx.lineTo(x,760);ctx.closePath();ctx.fill();
   }
 }
 
@@ -545,7 +550,7 @@ function drawSky(ctx,w,h,x,time) {
   ctx.fillRect(w*.72-36,70,72,72);
   ctx.fillStyle='rgba(255,204,166,.42)';
   for(let i=0;i<8;i++){
-    const cx=((i*430-time*.004*(1+i*.12)-x*.025)%(w+520))-260;
+    const cx=positiveModulo(i*430-time*.004*(1+i*.12)-x*.025,w+520)-260;
     drawCloud(ctx,cx,58+i%4*48,1+(i%3)*.28);
   }
   drawBirdFlocks(ctx,x,w,time);
@@ -555,7 +560,7 @@ function drawBirdFlocks(ctx,cameraX,w,time){
   for(let flock=0;flock<5;flock++){
     const parallax=.20+flock*.09;
     const speed=12+flock*5;
-    const origin=((time*.001*speed+flock*920)-cameraX*parallax)%(w+800);
+    const origin=positiveModulo(time*.001*speed+flock*920-cameraX*parallax,w+800);
     const baseX=origin-400;
     const baseY=95+flock*46;
     for(let bird=0;bird<4+(flock%2);bird++){
@@ -578,24 +583,40 @@ function drawCloud(ctx,x,y,s) {
   ctx.quadraticCurveTo(x+52*s,y-30*s,x+64*s,y+16*s);
   ctx.closePath(); ctx.fill();
 }
-function drawMountains(ctx,x,w,h) {
-  ctx.fillStyle='#5a4777';
-  ctx.beginPath(); ctx.moveTo(0,760);
-  for(let i=-1;i<9;i++){ const px=i*760-(x*.08%760); ctx.lineTo(px,760); ctx.lineTo(px+210,505); ctx.lineTo(px+390,350); ctx.lineTo(px+650,760); }
-  ctx.lineTo(w,h); ctx.lineTo(0,h); ctx.fill();
-  ctx.fillStyle='#714e7a';
-  ctx.beginPath(); ctx.moveTo(0,760);
-  for(let i=-1;i<10;i++){ const px=i*630-(x*.16%630); ctx.lineTo(px,760); ctx.lineTo(px+180,520); ctx.lineTo(px+330,410); ctx.lineTo(px+520,760); }
-  ctx.lineTo(w,h); ctx.lineTo(0,h); ctx.fill();
-  ctx.fillStyle='#49345f';
-  ctx.beginPath(); ctx.moveTo(0,760);
-  for(let i=-1;i<11;i++){ const px=i*510-(x*.28%510); ctx.lineTo(px,760); ctx.lineTo(px+170,550); ctx.lineTo(px+300,470); ctx.lineTo(px+480,760); }
-  ctx.lineTo(w,h); ctx.lineTo(0,h); ctx.fill();
+function drawMountains(ctx,cameraX,cameraY,w,h) {
+  const bottomY=Math.max(WORLD_HEIGHT+20,cameraY+h+20);
+  let firstStart=0;
+  for(let i=0;i<homeMountainLayers.length;i++){
+    const layer=homeMountainLayers[i];
+    ctx.fillStyle=layer.color;
+    const start=drawMountainLayer(ctx,cameraX,w,layer,bottomY);
+    if(i===0)firstStart=start;
+  }
   ctx.fillStyle='#d4a0ae';
-  for(let i=-1;i<9;i++){
-    const px=i*760-(x*.08%760)+390;
+  for(let base=firstStart;base<cameraX+w+760;base+=760){
+    const px=base+390;
     ctx.beginPath(); ctx.moveTo(px-180,505); ctx.lineTo(px-5,350); ctx.lineTo(px+55,450); ctx.lineTo(px+20,430); ctx.lineTo(px-20,490); ctx.closePath(); ctx.fill();
   }
+}
+function drawMountainLayer(ctx,cameraX,w,layer,bottomY){
+  const start=cameraX*(1-layer.parallax)-layer.spacing;
+  let x=start;
+  ctx.beginPath();
+  ctx.moveTo(start,bottomY);
+  ctx.lineTo(start,760);
+  for(;x<cameraX+w+layer.spacing;x+=layer.spacing){
+    ctx.lineTo(x,760);
+    for(const peak of layer.peaks)ctx.lineTo(x+peak[0],peak[1]);
+    ctx.lineTo(x+layer.spacing,760);
+  }
+  ctx.lineTo(x,bottomY);
+  ctx.lineTo(start,bottomY);
+  ctx.closePath();
+  ctx.fill();
+  return start;
+}
+function positiveModulo(value,modulus){
+  return ((value%modulus)+modulus)%modulus;
 }
 function drawTrees(ctx) {
   for(let i=0;i<30;i++){
@@ -693,7 +714,7 @@ function drawDetails(ctx,time) {
   }
   ctx.fillStyle='rgba(255,255,255,.5)';
   for(let i=0;i<12;i++){
-    const px=(i*470-time*.012-i*30)%(WORLD_WIDTH+500);
+    const px=positiveModulo(i*470-time*.012-i*30,WORLD_WIDTH+500);
     if(px>0&&px<WORLD_WIDTH) ctx.fillRect(px,160+(i%4)*90,3,3);
   }
   for(let i=0;i<18;i++){

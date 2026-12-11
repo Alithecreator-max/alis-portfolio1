@@ -1,4 +1,4 @@
-import {Game} from './game.js?v=20261211-sfxupdate1';
+import {Game} from './game.js?v=20261211-visualaudit1';
 
 const game=new Game();
 const musicToggle=document.querySelector('#music-toggle');
