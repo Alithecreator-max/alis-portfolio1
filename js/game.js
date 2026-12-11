@@ -1,11 +1,11 @@
 import {Player} from './player.js';
 import {Camera} from './camera.js';
-import {WORLD_WIDTH,WORLD_HEIGHT,getPlatforms,getPlanetBounds,drawWorld,drawPlanetSurface,drawRocketSite,drawSpacecraft} from './world.js?v=20261211-mobile4';
-import {moveAndCollide} from './physics.js';
-import {checkpoints,nearestCheckpoint,drawCheckpoints} from './checkpoints.js';
+import {WORLD_WIDTH,WORLD_HEIGHT,getPlatforms,getPlanetBounds,getRocketWindowCenterX,drawWorld,drawPlanetSurface,drawRocketSite,drawSpacecraft} from './world.js?v=20261211-explore1';
+import {moveAndCollide} from './physics.js?v=20261211-explore1';
+import {checkpoints,nearestCheckpoint,drawCheckpoints} from './checkpoints.js?v=20261211-explore1';
 import {Teleport} from './teleport.js';
-import {UI} from './ui.js?v=20261211-welcome1';
-import {AudioManager} from './audio.js?v=20261211-music';
+import {UI} from './ui.js?v=20261211-aboutinterests1';
+import {AudioManager} from './audio.js?v=20261211-sfxupdate1';
 
 export class Game {
   constructor(){
@@ -26,6 +26,7 @@ export class Game {
     this.currentPlanet='home';
     this.planetGravity={home:1500,about:780,projects:620,skills:900,contact:720};
     this.setRocketMode('idle');
+    this.rocketFacing=1;
     this.rocketProgress=0;
     this.spaceTravel=null;
     this.landFlash=0;
@@ -133,6 +134,7 @@ export class Game {
     if(!this.running||this.paused||this.teleport.active||this.spaceTravel||!document.querySelector('#teleport-map').classList.contains('hidden'))return;
     if(this.isNearDock()){
       if(this.rocketMode==='idle'){
+        this.rocketFacing=this.player.facing<0?-1:1;
         this.setRocketMode('emerging');
         this.rocketProgress=0;
         this.keys.left=false;this.keys.right=false;this.player.vx=0;
@@ -148,9 +150,10 @@ export class Game {
         this.setRocketMode('docked');
         this.player.inShip=false;
         this.player.boardingProgress=0;this.player.interactTimer=0;
-        this.player.x=this.getDockX()+94-this.player.w/2;
+        this.player.x=getRocketWindowCenterX(this.getDockX(),this.rocketFacing)-this.player.w/2;
         this.player.y=760-this.player.h;
         this.player.vx=0;this.player.vy=0;this.player.grounded=true;
+        this.player.respawnX=this.player.x;
       }
       return;
     }
@@ -251,21 +254,17 @@ export class Game {
     if(direction!==0)this.player.facing=direction;
     this.player.vy+=(this.planetGravity[this.currentPlanet]||this.planetGravity.home)*dt;
     const planetCenter=this.getPlanetCenterX();
-    moveAndCollide(this.player,dt,getPlatforms(this.currentPlanet,planetCenter));
-    if(this.currentPlanet!=='home'){
-      const bounds=getPlanetBounds(this.currentPlanet,planetCenter);
-      if(this.player.x<bounds.minX){this.player.x=bounds.minX;if(this.player.vx<0)this.player.vx=0}
-      const maxX=bounds.maxX-this.player.w;
-      if(this.player.x>maxX){this.player.x=maxX;if(this.player.vx>0)this.player.vx=0}
-    }
+    const worldBounds=this.currentPlanet==='home'?null:getPlanetBounds(this.currentPlanet,planetCenter);
+    moveAndCollide(this.player,dt,getPlatforms(this.currentPlanet,planetCenter),worldBounds);
     if(this.player.landTimer>0) this.player.landTimer-=dt;
     this.updateCamera(dt);
     this.updateHint();
   }
   updateCamera(dt){
-    this.camera.follow(this.player,this.canvas,WORLD_WIDTH,WORLD_HEIGHT,dt);
+    const bounds=getPlanetBounds(this.currentPlanet,this.getPlanetCenterX());
+    const cameraWorldWidth=this.currentPlanet==='home'?WORLD_WIDTH:Math.max(WORLD_WIDTH,bounds.maxX+30);
+    this.camera.follow(this.player,this.canvas,cameraWorldWidth,WORLD_HEIGHT,dt);
     if(this.currentPlanet!=='home'){
-      const bounds=getPlanetBounds(this.currentPlanet,this.getPlanetCenterX());
       const dpr=Math.min(window.devicePixelRatio||1,2);
       const viewWidth=this.canvas.width/dpr;
       const minCameraX=bounds.minX-30;
@@ -332,7 +331,8 @@ export class Game {
         const spawnCenterX=destination.id==='home'
           ?destination.interactionPosition.x
           :Math.min(WORLD_WIDTH-150,(destination.planetCenterX||390)+190)+150;
-        const safeX=Math.max(30,Math.min(WORLD_WIDTH-this.player.w-30,spawnCenterX-this.player.w/2));
+        const spawnBounds=getPlanetBounds(destination.id,destination.planetCenterX);
+        const safeX=Math.max(spawnBounds.minX,Math.min(spawnBounds.maxX-this.player.w,spawnCenterX-this.player.w/2));
         this.player.x=safeX;
         this.player.y=destination.interactionPosition.y-this.player.h;
         this.player.respawnX=safeX;
@@ -365,7 +365,7 @@ export class Game {
       if(this.enterTransition===0)this.welcomeVisible=true;
     }
     if(this.teleport.active){
-      this.camera.follow(this.player,this.canvas,WORLD_WIDTH,WORLD_HEIGHT,dt);
+      this.updateCamera(dt);
     }
     this.draw(time);
     if(this.running)requestAnimationFrame(t=>this.loop(t));
@@ -375,7 +375,7 @@ export class Game {
     const planetCenter=this.getPlanetCenterX();
     drawWorld(ctx,this.camera,time,this.currentPlanet,planetCenter);
     const dockX=this.getDockX();
-    drawRocketSite(ctx,this.camera,time,dockX,760,this.rocketMode,this.rocketProgress,this.player.inShip,this.currentPlanet==='home'?'#9b75c9':'#7adbf3');
+    drawRocketSite(ctx,this.camera,time,dockX,760,this.rocketMode,this.rocketProgress,this.player.inShip,this.currentPlanet==='home'?'#9b75c9':'#7adbf3',this.rocketFacing);
     ctx.save();
     ctx.setTransform(this.pixelRatio,0,0,this.pixelRatio,0,0);
     const nearby=nearestCheckpoint(this.player,this.currentPlanet,110);

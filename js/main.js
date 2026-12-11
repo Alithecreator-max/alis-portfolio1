@@ -1,4 +1,4 @@
-import {Game} from './game.js?v=20261211-welcome1';
+import {Game} from './game.js?v=20261211-sfxupdate1';
 
 const game=new Game();
 const musicToggle=document.querySelector('#music-toggle');
@@ -41,9 +41,6 @@ document.querySelector('#panel-close').addEventListener('click',()=>game.closeCh
 document.querySelector('#mute-button').addEventListener('click',e=>{
   const enabled=game.audio.toggle(); e.currentTarget.textContent=enabled?'♪':'×';
   e.currentTarget.setAttribute('aria-label',enabled?'Mute sound effects':'Enable sound effects');
-});
-document.querySelector('#pause-menu-mute').addEventListener('click',e=>{
-  const enabled=game.audio.toggle(); e.currentTarget.textContent=`SFX: ${enabled?'ON':'OFF'}`;
 });
 musicToggle.addEventListener('click',()=>{
   game.audio.toggleMusic();

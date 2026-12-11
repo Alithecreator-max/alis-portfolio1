@@ -1,6 +1,10 @@
 export const WORLD_WIDTH = 5400;
 export const WORLD_HEIGHT = 900;
-const PLANET_HALF_WIDTH = 720;
+export const ROCKET_WINDOW_CENTER_OFFSET = 21;
+export function getRocketWindowCenterX(worldX,facing=1) {
+  return worldX+ROCKET_WINDOW_CENTER_OFFSET*(facing<0?-1:1);
+}
+const PLANET_HALF_WIDTH = 800;
 const planetPlatformLayouts = {
   about:[[-365,570,180],[-155,475,165],[65,560,175],[285,470,175]],
   projects:[[-365,555,190],[-135,450,170],[90,550,180],[315,440,165]],
@@ -420,7 +424,7 @@ function drawAlienFlora(ctx,time,palette,centerX,planet){
   ctx.globalAlpha=1;
 }
 
-export function drawRocketSite(ctx,camera,time,worldX,groundY,mode='idle',progress=0,insideShip=false,accent='#9b75c9'){
+export function drawRocketSite(ctx,camera,time,worldX,groundY,mode='idle',progress=0,insideShip=false,accent='#9b75c9',facing=1){
   const dpr=Math.min(window.devicePixelRatio||1,2);
   const sx=worldX-camera.x,sy=groundY-camera.y;
   const screenWidth=ctx.canvas.width/dpr;
@@ -470,6 +474,7 @@ export function drawRocketSite(ctx,camera,time,worldX,groundY,mode='idle',progre
       ctx.beginPath();ctx.rect(-120,-180,240,180);ctx.clip();
     }
     ctx.translate(0,shipY);
+    ctx.scale(facing<0?-1:1,1);
     const enginePower=mode==='emerging'?progress:mode==='launching'||mode==='cruising'?1:0;
     drawSpacecraft(ctx,time,enginePower);
     if(insideShip){
@@ -515,8 +520,8 @@ export function drawSpacecraft(ctx,time,engineOn=false,scale=1){
   ctx.beginPath();ctx.moveTo(-20,-17);ctx.lineTo(-51,4);ctx.lineTo(-6,-13);ctx.closePath();ctx.fill();
   ctx.beginPath();ctx.moveTo(20,-16);ctx.lineTo(50,2);ctx.lineTo(45,-18);ctx.closePath();ctx.fill();
   ctx.fillStyle='#b9c9d8';ctx.fillRect(-47,-21,94,5);
-  ctx.fillStyle='#35274f';ctx.fillRect(5,-40,32,12);
-  ctx.fillStyle='#83e5ff';ctx.fillRect(10,-38,22,7);
+  ctx.fillStyle='#35274f';ctx.fillRect(ROCKET_WINDOW_CENTER_OFFSET-16,-40,32,12);
+  ctx.fillStyle='#83e5ff';ctx.fillRect(ROCKET_WINDOW_CENTER_OFFSET-11,-38,22,7);
   ctx.fillStyle='#d3faff';ctx.fillRect(13,-37,8,2);
   ctx.fillStyle='#36294f';ctx.fillRect(-73,-30,17,18);
   ctx.fillStyle='#62dcff';ctx.fillRect(-70,-28,11,13);

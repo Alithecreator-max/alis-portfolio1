@@ -30,6 +30,88 @@ const flagStyles={
   skills:{base:'#079aa7',discovered:'#08717b',accent:'#c5f58f'},
   contact:{base:'#d85e69',discovered:'#a94356',accent:'#ffc47d'}
 };
+const planetFlagThemes={
+  about:{primary:'#257b64',discovered:'#245542',deep:'#163b3b',edge:'#a8f4ac',glow:'#69ffb9',detail:'#dcffae',motif:'leaf'},
+  projects:{primary:'#4659bd',discovered:'#303d83',deep:'#20234d',edge:'#a6eaff',glow:'#55dfff',detail:'#e5f7ff',motif:'circuit'},
+  skills:{primary:'#148e9a',discovered:'#126773',deep:'#153a4a',edge:'#d8ff9d',glow:'#a7ffcf',detail:'#f1ffbd',motif:'crystal'},
+  contact:{primary:'#c45278',discovered:'#853f63',deep:'#4b2b5c',edge:'#ffd59b',glow:'#ffa7da',detail:'#fff0c1',motif:'beacon'}
+};
+
+function drawPlanetFlag(ctx,checkpoint,time,discovered,active){
+  const theme=planetFlagThemes[checkpoint.id];
+  const pulse=.5+.5*Math.sin(time*.006+checkpoint.flagPosition.x);
+  const wave=Math.sin(time*.004+checkpoint.flagPosition.x)*3;
+  const primary=discovered?theme.discovered:theme.primary;
+  ctx.save();
+
+  ctx.globalCompositeOperation='lighter';
+  ctx.globalAlpha=(active?.26:.11)+pulse*(active?.2:.08);
+  ctx.fillStyle=theme.glow;
+  ctx.beginPath();ctx.arc(0,-81,active?56:42,0,Math.PI*2);ctx.fill();
+  ctx.globalAlpha=.2+pulse*.18;
+  ctx.fillRect(-21,-4,42,3);
+  ctx.restore();
+
+  ctx.save();
+  ctx.fillStyle='#1b1a2c';ctx.fillRect(-23,-7,46,7);
+  ctx.fillStyle=theme.deep;ctx.fillRect(-19,-8,38,5);
+  ctx.fillStyle=theme.glow;ctx.globalAlpha=.68+pulse*.25;ctx.fillRect(-15,-8,30,2);
+  ctx.globalAlpha=1;
+  ctx.fillStyle='#171329';ctx.fillRect(-5,-103,10,96);
+  ctx.fillStyle=theme.deep;ctx.fillRect(-3,-102,6,93);
+  ctx.fillStyle=theme.edge;ctx.fillRect(-1,-101,2,91);
+  ctx.shadowColor=theme.glow;ctx.shadowBlur=active?18:11;
+  ctx.fillStyle=theme.primary;ctx.fillRect(-6,-107,12,7);
+  ctx.fillStyle=theme.detail;ctx.fillRect(-2,-105,4,3);
+  ctx.shadowBlur=0;
+
+  ctx.shadowColor=theme.glow;ctx.shadowBlur=active?20:13;
+  ctx.fillStyle=theme.deep;
+  ctx.beginPath();ctx.moveTo(4,-98);ctx.lineTo(62+wave,-93);ctx.lineTo(57+wave,-59);ctx.lineTo(4,-66);ctx.closePath();ctx.fill();
+  ctx.fillStyle=primary;
+  ctx.beginPath();ctx.moveTo(6,-96);ctx.lineTo(58+wave,-91);ctx.lineTo(54+wave,-62);ctx.lineTo(6,-68);ctx.closePath();ctx.fill();
+  ctx.shadowBlur=0;
+  ctx.fillStyle=theme.edge;ctx.globalAlpha=.88;ctx.fillRect(8,-94,40,3);
+  ctx.fillStyle=theme.glow;ctx.globalAlpha=.4+pulse*.24;ctx.fillRect(8,-89,43,2);
+  ctx.globalAlpha=1;
+
+  if(theme.motif==='leaf'){
+    ctx.fillStyle=theme.detail;ctx.fillRect(27,-84,3,14);ctx.fillRect(16,-84,11,4);ctx.fillRect(30,-81,12,4);
+    ctx.fillRect(20,-90,8,4);ctx.fillRect(17,-80,6,4);ctx.fillRect(39,-78,5,4);
+    ctx.fillStyle=theme.glow;ctx.fillRect(20,-83,5,2);ctx.fillRect(32,-80,6,2);
+  }else if(theme.motif==='circuit'){
+    ctx.fillStyle=theme.detail;ctx.fillRect(16,-84,4,4);ctx.fillRect(35,-84,4,4);ctx.fillRect(25,-72,4,4);
+    ctx.fillStyle=theme.glow;ctx.fillRect(19,-82,17,2);ctx.fillRect(27,-80,2,8);
+    ctx.fillRect(27,-86,10,2);ctx.fillRect(18,-77,9,2);
+    ctx.fillStyle=theme.edge;ctx.fillRect(12,-88,3,3);ctx.fillRect(41,-78,3,3);
+  }else if(theme.motif==='crystal'){
+    ctx.fillStyle=theme.detail;ctx.beginPath();ctx.moveTo(28,-91);ctx.lineTo(37,-80);ctx.lineTo(29,-69);ctx.lineTo(20,-80);ctx.closePath();ctx.fill();
+    ctx.fillStyle=theme.glow;ctx.beginPath();ctx.moveTo(28,-87);ctx.lineTo(32,-80);ctx.lineTo(28,-72);ctx.lineTo(25,-80);ctx.closePath();ctx.fill();
+    ctx.fillStyle=theme.edge;ctx.fillRect(14,-79,4,3);ctx.fillRect(39,-85,4,3);
+  }else{
+    ctx.fillStyle=theme.detail;ctx.fillRect(23,-88,13,4);ctx.fillRect(26,-84,7,14);ctx.fillRect(20,-70,19,3);
+    ctx.fillStyle=theme.glow;ctx.fillRect(28,-84,3,10);ctx.fillRect(17,-81,4,3);ctx.fillRect(39,-81,4,3);
+    ctx.fillStyle=theme.edge;ctx.fillRect(20,-87,3,3);ctx.fillRect(36,-87,3,3);ctx.fillRect(27,-93,4,3);
+  }
+
+  for(let i=0;i<4;i++){
+    const twinkle=.3+.7*Math.abs(Math.sin(time*.007+i*2.1+checkpoint.flagPosition.x));
+    ctx.globalAlpha=twinkle;
+    ctx.fillStyle=i%2?theme.edge:theme.glow;
+    ctx.fillRect(-17+i*25,-112+(i%2)*4,3,3);
+  }
+  ctx.globalAlpha=1;
+
+  ctx.font='900 11px monospace';
+  ctx.textAlign='center';
+  ctx.textBaseline='middle';
+  const labelWidth=Math.max(58,ctx.measureText(checkpoint.name).width+18);
+  ctx.fillStyle='rgba(15,14,31,.94)';ctx.fillRect(-labelWidth/2-3,-136,labelWidth+6,25);
+  ctx.strokeStyle=theme.edge;ctx.lineWidth=2;ctx.strokeRect(-labelWidth/2,-134,labelWidth,21);
+  ctx.shadowColor=theme.glow;ctx.shadowBlur=active?12:5;
+  ctx.fillStyle='#fff4df';ctx.fillText(checkpoint.name,0,-123);
+  ctx.restore();
+}
 
 export function drawCheckpoints(ctx,camera,time,discovered,activeId=null,visibleId=null) {
   for(const c of checkpoints){
@@ -50,6 +132,11 @@ export function drawCheckpoints(ctx,camera,time,discovered,activeId=null,visible
     ctx.save();
     ctx.translate(screenX,screenY);
     const discoveredFlag=discovered.includes(c.id);
+    if(c.id!=='home'){
+      drawPlanetFlag(ctx,c,time,discoveredFlag,c.id===activeId);
+      ctx.restore();
+      continue;
+    }
     if(c.id===activeId){
       ctx.globalAlpha=.35+.18*Math.sin(time*.008);
       ctx.fillStyle='#d9b3ff'; ctx.beginPath(); ctx.arc(0,-58,44,0,Math.PI*2); ctx.fill();

@@ -18,4 +18,4 @@ The project is compatible with GitHub Pages. Keep this folder structure and serv
 - Click or tap the nearby interaction prompt to perform the same interaction as E
 - Escape: Pause
 
-Mobile users receive on-screen touch controls. The MAP control appears only while boarded in the Rocket Station rocket. The rotation hint stays clear of the HUD and controls and is hidden in landscape. The canvas and camera resize with the available viewport, including orientation changes.
+Mobile users receive on-screen touch controls. The MAP control appears only while boarded in the Rocket Station rocket. The rotation hint stays clear of the HUD and controls and is hidden in landscape. The canvas and camera resize with the available viewport, including orientation changes. Landscape mode reserves space for the footer and fits the teleport map to the remaining height. Exiting the rocket places the player below its window, aligned with its facing direction. Non-home planets have expanded, planet-specific exploration bounds and themed interactive flags.

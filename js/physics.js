@@ -1,4 +1,4 @@
-export function moveAndCollide(body, dt, platforms) {
+export function moveAndCollide(body, dt, platforms, bounds=null) {
   const previousY = body.y;
   const previousVy = body.vy;
   body.x += body.vx * dt;
@@ -6,9 +6,20 @@ export function moveAndCollide(body, dt, platforms) {
   body.y += body.vy * dt;
   body.grounded = false;
   resolveVertical(body, platforms);
-  body.x = Math.max(30, Math.min(body.worldWidth - body.w - 30, body.x));
+  if(bounds){
+    const minX=bounds.minX;
+    const maxX=Math.max(minX,bounds.maxX-body.w);
+    if(body.x<minX){body.x=minX;if(body.vx<0)body.vx=0}
+    else if(body.x>maxX){body.x=maxX;if(body.vx>0)body.vx=0}
+  }else{
+    body.x = Math.max(30, Math.min(body.worldWidth - body.w - 30, body.x));
+  }
   if (body.y > 980) {
-    body.x = Math.max(30, body.respawnX ?? 300);
+    if(bounds){
+      body.x=Math.max(bounds.minX,Math.min(bounds.maxX-body.w,body.respawnX??300));
+    }else{
+      body.x = Math.max(30, body.respawnX ?? 300);
+    }
     body.y = 692;
     body.vx = 0;
     body.vy = 0;
